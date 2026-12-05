@@ -4,14 +4,12 @@ import {
   nombreDelArchivo,
   type DatosDelDocumento,
 } from '@facturador/documentos';
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import * as Print from 'expo-print';
 
 import CompartirArchivo from '../../modules/compartir-archivo';
+import { prepararCompartidos } from '../infraestructura/compartidos';
 import { leerLogo } from '../logo/logoDelEmisor';
-
-/** La única carpeta que la app expone a otras apps, y solo por la hoja de compartir. */
-const compartidos = new Directory(Paths.cache, 'compartidos');
 
 /**
  * Un PDF tarda uno o dos segundos. Si el motor web que lo arma se cierra, la promesa no termina
@@ -21,7 +19,7 @@ const PLAZO_PARA_ARMAR_EL_PDF_MS = 30_000;
 
 /**
  * Convierte el comprobante en PDF y abre la hoja de compartir del sistema con el mensaje para el
- * cliente. El PDF queda en la caché de la app.
+ * cliente. El PDF queda en la caché de la app hasta la próxima limpieza.
  */
 export async function compartirFactura(
   documento: DatosDelDocumento,
@@ -37,9 +35,8 @@ export async function compartirFactura(
     'armar el PDF',
   );
 
-  compartidos.create({ intermediates: true, idempotent: true });
   const destino = new File(
-    compartidos,
+    prepararCompartidos(),
     nombreDelArchivo({
       tipo: documento.comprobante.datos.tipo,
       puntoDeVenta: documento.puntoDeVenta,
