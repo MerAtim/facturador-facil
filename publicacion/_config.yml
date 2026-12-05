@@ -1,0 +1,7 @@
+# Sitio de GitHub Pages: solo la política de privacidad, que las tiendas piden en una URL pública.
+lang: es
+title: Facturador Fácil
+exclude:
+  - README.md
+  - tienda.md
+  - version-minima.json
