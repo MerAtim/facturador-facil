@@ -32,9 +32,11 @@ auditConfig:
     # incompatible con la versión que usa Expo.
     - GHSA-mrhx-c7xc-m3w5
     # cross-spawn en eslint y otras herramientas de desarrollo: solo corre con argumentos que
-    # escribimos nosotros, no viaja en la app. El parche 7.1.0 salió el 2026-11-28 y no cumple la
-    # espera de 14 días: el 2026-12-12 se actualiza y se quita esta excepción.
+    # escribimos nosotros, no viaja en la app. El parche 7.1.1 salió el 2026-11-28 y no cumple la
+    # espera de 14 días: el 2026-12-12 se actualiza y se quitan estas excepciones.
     - GHSA-ghv9-86vm-4v8m
+    - GHSA-m6qr-m48x-3xhh
+    - GHSA-w3gc-668g-rf8f
 
 # React Native compila código nativo con CMake, que en Windows no tolera los enlaces simbólicos
 # del modo aislado de pnpm. Con hoisted, node_modules queda plano como en npm.
