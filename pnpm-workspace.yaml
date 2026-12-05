@@ -16,6 +16,9 @@ overrides:
   react-native-worklets: 0.13.0
   # Las pestañas web de expo-router lo exigen; tiene que ser la misma versión que react.
   react-dom: 19.3.0
+  # ws en el servidor de desarrollo de Expo: fuerza las versiones con el parche de GHSA-37g9-w4hg-h9qr.
+  'ws@>=8.0.0 <8.23.0': 8.23.0
+  'ws@>=7.0.0 <7.5.14': 7.5.14
 
 # Avisos de seguridad revisados y aceptados. Revisar el 2026-11-23 o cuando se actualice Expo.
 auditConfig:
@@ -28,6 +31,12 @@ auditConfig:
     # zod 3 en @expo/cli: solo corre en desarrollo, no viaja en la app. El parche existe solo en zod 4,
     # incompatible con la versión que usa Expo.
     - GHSA-mrhx-c7xc-m3w5
+    # cross-spawn en eslint y otras herramientas de desarrollo: solo corre con argumentos que
+    # escribimos nosotros, no viaja en la app. El parche 7.1.1 salió el 2026-11-28 y no cumple la
+    # espera de 14 días: el 2026-12-12 se actualiza y se quitan estas excepciones.
+    - GHSA-ghv9-86vm-4v8m
+    - GHSA-m6qr-m48x-3xhh
+    - GHSA-w3gc-668g-rf8f
 
 # React Native compila código nativo con CMake, que en Windows no tolera los enlaces simbólicos
 # del modo aislado de pnpm. Con hoisted, node_modules queda plano como en npm.
