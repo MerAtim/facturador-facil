@@ -8,8 +8,8 @@ Lo que se carga en Google Play Console y en App Store Connect. Las respuestas sa
 | --- | --- |
 | Nombre | Facturador Fácil |
 | Categoría | Negocios (Play) · Negocios (App Store) |
-| Contacto | [CORREO DE CONTACTO] |
-| Política de privacidad | [URL PÚBLICA DE LA POLÍTICA] |
+| Contacto | facturadorfacil@protonmail.com |
+| Política de privacidad | https://meratim.github.io/facturador-facil/privacidad.html |
 | Público | Mayores de 18 años |
 | Anuncios | No |
 | Compras dentro de la app | No |
@@ -91,7 +91,7 @@ Tamaños: teléfono en vertical, 1080 × 1920 o más para Play; 6,9" y 6,5" para
 ## Antes de publicar
 
 * [ ] Completar nombre del responsable, correo de contacto y fecha en la política
-* [ ] Publicar la política en una URL pública
+* [x] Publicar la política en una URL pública
 * [ ] Cuenta de Google Play Console y, para iOS, Apple Developer Program
 * [ ] Prueba cerrada de Google Play: las cuentas personales nuevas necesitan 12 testers durante 14 días
 * [ ] Capturas con el build de pruebas

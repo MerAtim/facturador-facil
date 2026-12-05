@@ -1,6 +1,6 @@
 # Política de privacidad de Facturador Fácil
 
-**Vigente desde:** [FECHA DE PUBLICACIÓN]
+**Vigente desde:** 5 de diciembre de 2026
 
 Facturador Fácil es una app para emitir facturas electrónicas de ARCA desde el teléfono. Esta política explica qué datos usa, dónde quedan y a quién se envían.
 
@@ -8,7 +8,7 @@ Facturador Fácil es una app para emitir facturas electrónicas de ARCA desde el
 
 ## Quién es responsable
 
-La app la desarrolla y publica [NOMBRE DEL RESPONSABLE]. Para cualquier consulta sobre esta política o sobre tus datos, escribí a [CORREO DE CONTACTO].
+La app la desarrolla y publica Maria Mercedes Atim. Para cualquier consulta sobre esta política o sobre tus datos, escribí a facturadorfacil@protonmail.com.
 
 ## Qué datos usa la app y dónde quedan
 
@@ -29,6 +29,7 @@ La app no usa tu ubicación, tus contactos, tus fotos (salvo la imagen que elija
 
 * Al emitir un comprobante, se envían los datos que ARCA exige para autorizarlo: tu CUIT, el tipo y número de comprobante, la fecha, los importes, el IVA y la identificación de tu cliente (CUIT o DNI) con su condición frente al IVA.
 * Al cargar un cliente por su CUIT, la app consulta el padrón de ARCA para completar su nombre, domicilio y condición. Solo se envía el CUIT consultado.
+* Si usás la app en más de un celular con el mismo CUIT, cada uno consulta en ARCA los comprobantes que emitieron los otros, para mostrarlos en la lista y sumarlos a los totales. Solo se envía tu CUIT y el punto de venta consultado.
 
 ARCA trata esos datos según sus propias normas. La app no los envía a ningún otro lugar.
 
@@ -72,7 +73,7 @@ Los comprobantes autorizados quedan registrados en ARCA, que los conserva según
 
 ## Tus derechos
 
-La Ley 25.326 te da derecho a acceder a tus datos, a corregirlos y a pedir que se eliminen. Como tus datos están solo en tu teléfono, podés ver, corregir y borrar todo desde la app. Si tenés una consulta, escribí a [CORREO DE CONTACTO].
+La Ley 25.326 te da derecho a acceder a tus datos, a corregirlos y a pedir que se eliminen. Como tus datos están solo en tu teléfono, podés ver, corregir y borrar todo desde la app. Si tenés una consulta, escribí a facturadorfacil@protonmail.com.
 
 La Agencia de Acceso a la Información Pública, como órgano de control de la Ley 25.326, atiende las denuncias y reclamos relacionados con el incumplimiento de las normas sobre protección de datos personales.
 
