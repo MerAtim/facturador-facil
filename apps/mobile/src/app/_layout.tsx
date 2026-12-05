@@ -5,6 +5,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
 
 import { importarClientesDeAntes, preparacionDePrueba, registro } from '../composicion';
+import { limpiarCompartidos } from '../infraestructura/compartidos';
 import { ProveedorDeBloqueo } from '../seguridad/Bloqueo';
 import { protegerLaPantalla } from '../seguridad/privacidadEnPantalla';
 import { protegerElTeclado } from '../seguridad/tecladoPrivado';
@@ -28,6 +29,12 @@ export default function LayoutRaiz() {
     void protegerLaPantalla();
     protegerElTeclado();
     importarClientesDeAntes();
+    // Los PDF compartidos llevan datos de clientes sin cifrar: no se dejan en la caché.
+    try {
+      limpiarCompartidos();
+    } catch (error) {
+      registro.error('no se pudieron limpiar los archivos compartidos', error);
+    }
   }, []);
 
   return (

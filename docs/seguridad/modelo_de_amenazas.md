@@ -93,6 +93,7 @@ Los límites de confianza son: la red, todo lo que entra desde afuera de la app 
 | Capturas de pantalla o la vista previa del selector de apps | Android bloquea capturas y grabaciones; iOS las oculta en grabaciones y desenfoca la vista previa | Cumple |
 | Los registros exponen datos fiscales | Un único registro que tapa CUIT, DNI, CAE, tokens e importes; en producción, solo mensajes fijos | Cumple |
 | El teclado aprende nombres y CUIT de clientes | Teclado en modo incógnito en toda la app (Android) y campos de datos personales sin sugerencias | Cumple, #136 |
+| Los PDF compartidos quedan sin cifrar en la caché, con datos de clientes | Se borran al abrir la app y antes de cada envío una vez pasada una hora, tiempo para que la app que los recibió los lea | Cumple, #207 |
 | Otra app lee la caché | La caché vive en el área privada de la app y solo tiene datos públicos de ARCA | Riesgo aceptado |
 | Un enlace abre una pantalla con datos | Todo deep link lleva al inicio | Cumple |
 
