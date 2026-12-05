@@ -64,7 +64,7 @@ type CampoConError =
 type Errores = Readonly<Partial<Record<CampoConError, string | undefined>>>;
 
 export default function Configuracion() {
-  const { espacio } = useTema();
+  const { colores, espacio } = useTema();
   const router = useRouter();
   const [razonSocial, setRazonSocial] = useState('');
   const [cuit, setCuit] = useState('');
@@ -73,7 +73,9 @@ export default function Configuracion() {
   const [ingresosBrutos, setIngresosBrutos] = useState('');
   const [inicio, setInicio] = useState<FechaCalendario>();
   const [puntoDeVenta, setPuntoDeVenta] = useState('');
-  const [ambiente, setAmbiente] = useState<Ambiente>('homologacion');
+  // Sin elegir: equivocarse hace todo el trámite en modo prueba, o factura de verdad sin querer.
+  const [ambiente, setAmbiente] = useState<Ambiente>();
+  const [faltaAmbiente, setFaltaAmbiente] = useState(false);
   const [confirmandoProduccion, setConfirmandoProduccion] = useState(false);
   const [errores, setErrores] = useState<Errores>({});
   const [guardando, setGuardando] = useState(false);
@@ -109,6 +111,7 @@ export default function Configuracion() {
 
   const elegirAmbiente = (elegido: Ambiente) => {
     // Pasar a producción emite comprobantes con validez fiscal: se confirma aparte.
+    setFaltaAmbiente(false);
     if (elegido === 'produccion') setConfirmandoProduccion(true);
     else setAmbiente(elegido);
   };
@@ -133,7 +136,8 @@ export default function Configuracion() {
         ? Emisor.crear({ ...datos, cuit: cuitValido.valor, inicioDeActividades: inicio })
         : undefined;
 
-    if (!emisor?.ok) {
+    setFaltaAmbiente(ambiente === undefined);
+    if (!emisor?.ok || ambiente === undefined) {
       setErrores(encontrados);
       return;
     }
@@ -228,8 +232,27 @@ export default function Configuracion() {
         <EleccionDeLogo />
 
         <Texto variante="etiqueta">Ambiente</Texto>
-        <SelectorSegmentado opciones={AMBIENTES} valor={ambiente} onCambiar={elegirAmbiente} />
-        <AvisoDeAmbiente ambiente={ambiente} />
+        <SelectorSegmentado
+          opciones={AMBIENTES}
+          valor={ambiente ?? ''}
+          onCambiar={elegirAmbiente}
+        />
+        {faltaAmbiente ? (
+          <Texto
+            variante="detalle"
+            style={{ color: colores.error }}
+            accessibilityLiveRegion="polite"
+          >
+            Elegí si vas a facturar de verdad o solo probar.
+          </Texto>
+        ) : ambiente === undefined ? (
+          <Texto variante="detalle">
+            Producción para facturar de verdad. Homologación solo para probar la app, sin validez
+            fiscal.
+          </Texto>
+        ) : (
+          <AvisoDeAmbiente ambiente={ambiente} />
+        )}
 
         <Texto variante="etiqueta">Pedir desbloqueo al volver a la app después de</Texto>
         {espera && (
