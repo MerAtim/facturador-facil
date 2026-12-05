@@ -2,12 +2,13 @@ import { crearRespaldo } from '@facturador/aplicacion';
 import { aBase64, desdeBase64 } from '@facturador/arca';
 import { crearCifradoDeRespaldos } from '@facturador/respaldo';
 import { getRandomBytes } from 'expo-crypto';
-import { Directory, File, Paths } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 
 import CompartirArchivo from '../../modules/compartir-archivo';
 import DerivacionDeClave from '../../modules/derivacion-de-clave';
 import { clientes, comprobantesEmitidos, productos } from '../composicion';
 import { repositorioDeConfiguracion } from '../configuracion/configuracion';
+import { prepararCompartidos } from '../infraestructura/compartidos';
 import { guardarLogo, leerLogo } from '../logo/logoDelEmisor';
 
 /** Un logo que llega en un respaldo pasa por la misma validación que uno elegido en pantalla. */
@@ -39,13 +40,9 @@ export const respaldo = crearRespaldo({
   ahora: () => new Date(),
 });
 
-/** La única carpeta que la app expone a otras apps, y solo por la hoja de compartir. */
-const compartidos = new Directory(Paths.cache, 'compartidos');
-
 /** Guarda el respaldo en la caché y abre la hoja de compartir para mandarlo a donde lo guarde. */
 export async function compartirRespaldo(archivo: Uint8Array, fecha: string): Promise<void> {
-  compartidos.create({ intermediates: true, idempotent: true });
-  const destino = new File(compartidos, `respaldo-facturador-${fecha}.ffresp`);
+  const destino = new File(prepararCompartidos(), `respaldo-facturador-${fecha}.ffresp`);
   if (destino.exists) destino.delete();
   await destino.write(archivo);
   await CompartirArchivo.compartir(
