@@ -62,6 +62,24 @@ jobs:
         env:
           TZ: Pacific/Kiritimati
 
+      # El arca simulado da CAE falsos: si llegara a un build publicado sería grave. Va en este job
+      # porque es obligatorio para mergear y corre en todos los PR.
+      - name: El bundle publicado no incluye el arca simulado
+        working-directory: apps/mobile
+        run: |
+          # Las marcas tienen que seguir en el simulado: si no, la búsqueda pasaría sin probar nada.
+          for marca in 'Comercio de Prueba' 'VE9LRU4='; do
+            if ! grep -rqF "$marca" src/pruebas ../../packages/arca/src/doble; then
+              echo "::error::El arca simulado ya no tiene la marca '$marca': actualizá esta comprobación"
+              exit 1
+            fi
+          done
+          npx expo export --platform android --no-bytecode --output-dir "$RUNNER_TEMP/publicado"
+          if grep -rqE 'Comercio de Prueba|VE9LRU4=' "$RUNNER_TEMP/publicado"; then
+            echo '::error::El bundle publicado incluye el arca simulado'
+            exit 1
+          fi
+
       - name: Auditoría de dependencias
         run: pnpm audit --audit-level high
 

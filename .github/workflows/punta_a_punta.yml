@@ -52,16 +52,8 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
-      # El arca simulado da CAE falsos: si llegara a un build publicado sería grave.
-      - name: El bundle publicado no incluye el arca simulado
-        working-directory: apps/mobile
-        run: |
-          npx expo export --platform android --no-bytecode --output-dir "$RUNNER_TEMP/publicado"
-          if grep -rqE 'Comercio de Prueba|VE9LRU4=' "$RUNNER_TEMP/publicado"; then
-            echo '::error::El bundle publicado incluye el arca simulado'
-            exit 1
-          fi
-
+      # Que el bundle publicado no incluya el arca simulado se comprueba en el job Calidad de ci.yml,
+      # que es obligatorio para mergear.
       - name: Compilar el build de pruebas
         working-directory: apps/mobile
         env:
