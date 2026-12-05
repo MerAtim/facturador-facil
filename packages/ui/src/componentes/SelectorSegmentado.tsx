@@ -23,7 +23,8 @@ export function SelectorSegmentado<T extends string>({
   onCambiar,
 }: {
   readonly opciones: readonly Opcion<T>[];
-  readonly valor: T;
+  /** Vacío: ninguna elegida todavía, cuando no conviene sugerir una. */
+  readonly valor: T | '';
   readonly onCambiar: (valor: T) => void;
 }) {
   const { colores } = useTema();

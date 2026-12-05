@@ -140,6 +140,18 @@ const autorizar = (ambiente: Ambiente, cuit: string): ParadaDelRecorrido[] =>
         { texto: 'Confirmar' },
       ];
 
+/** Para que la app complete sola los datos del cliente con su CUIT. Va al mismo alias. */
+const autorizarConstancia: ParadaDelRecorrido[] = [
+  { texto: 'Nueva Relación' },
+  { texto: 'Buscar', valor: 'ARCA › WebServices › Consulta de Constancia de Inscripción' },
+  { texto: 'Representante', valor: `Computador fiscal › ${ALIAS}` },
+  { texto: 'Confirmar' },
+];
+
+/** Sin este servicio adherido, la parada de certificados no aparece en el menú de ARCA. */
+const AYUDA_DE_CERTIFICADOS =
+  'Si no ves "Administración de Certificados Digitales" entre tus servicios, agregalo desde el Administrador de Relaciones de Clave Fiscal: Adherir servicio › ARCA › Servicios Interactivos.';
+
 const AYUDA_DE_AUTORIZACION: Readonly<Record<Ambiente, string>> = {
   homologacion:
     'Si no ves WSASS entre tus servicios, adherilo desde el Administrador de Relaciones de Clave Fiscal.',
@@ -151,8 +163,15 @@ const crearPuntoDeVenta = (numero: number, condicion: CondicionEmisor): ParadaDe
   { texto: 'A/B/M de Puntos de venta' },
   { texto: 'Agregar' },
   { texto: 'Número', valor: String(numero), copiable: true },
-  { texto: 'Sistema', valor: SISTEMA_DEL_PUNTO_DE_VENTA[condicion] },
-  { texto: 'Domicilio', valor: 'El de tu actividad' },
+  { texto: 'Nombre Fantasía', valor: 'El nombre de tu negocio' },
+  { texto: 'Dominio Asociado', valor: 'Dejalo vacío' },
+  // ARCA preselecciona otro sistema, que no sirve para la app.
+  {
+    texto: 'Sistema',
+    valor: `${SISTEMA_DEL_PUNTO_DE_VENTA[condicion]} · Viene otro elegido: cambialo`,
+  },
+  { texto: 'Nuevo domicilio', valor: 'El de tu actividad' },
+  { texto: 'Actividad', valor: 'Tu actividad principal' },
   { texto: 'Aceptar' },
 ];
 
@@ -282,8 +301,8 @@ export default function Alta() {
             </Texto>
             <Recorrido paradas={crearPuntoDeVenta(puntoDeVenta, condicion)} onCopiar={copiar} />
             <Texto variante="detalle">
-              Si el {String(puntoDeVenta)} ya está ocupado, creá otro y cambiá el número en tus
-              datos de emisor.
+              Si el {String(puntoDeVenta)} ya existe en tu lista, aunque esté dado de baja, no se
+              puede usar. Creá el siguiente número libre y cambialo en tus datos de emisor.
             </Texto>
             <MarcaDePaso
               hecho={false}
@@ -323,6 +342,9 @@ export default function Alta() {
               paradas={(otroDispositivo ? agregarCertificado : pedirCertificado)(config.ambiente)}
               onCopiar={copiar}
             />
+            {config.ambiente === 'produccion' && (
+              <Texto variante="detalle">{AYUDA_DE_CERTIFICADOS}</Texto>
+            )}
             <Texto variante="cuerpo">{COMO_CARGARLO[config.ambiente]}</Texto>
             <BotonesDeCarga carga={carga} ambiente={config.ambiente} hayCertificado={false} />
           </>
@@ -340,6 +362,15 @@ export default function Alta() {
               onCopiar={copiar}
             />
             <Texto variante="detalle">{AYUDA_DE_AUTORIZACION[config.ambiente]}</Texto>
+            {config.ambiente === 'produccion' && (
+              <>
+                <Texto variante="cuerpo">
+                  Repetí con un segundo servicio, para que la app complete sola los datos de tus
+                  clientes cuando escribís su CUIT:
+                </Texto>
+                <Recorrido paradas={autorizarConstancia} />
+              </>
+            )}
             <MarcaDePaso
               hecho={false}
               onMarcar={(valor) => void marcar(config, 'autorizacion', valor)}
