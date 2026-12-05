@@ -48,6 +48,22 @@ describe('mensajeParaElContador', () => {
     expect(mensaje).toContain('computador fiscal "mialias"');
   });
 
+  it('en producción también pide autorizar la consulta de constancia, después de la factura', () => {
+    const mensaje = mensajeParaElContador(datos());
+
+    const factura = mensaje.indexOf('Facturación Electrónica');
+    const constancia = mensaje.indexOf('Consulta de Constancia de Inscripción');
+    expect(factura).toBeGreaterThan(-1);
+    expect(constancia).toBeGreaterThan(factura);
+  });
+
+  it('avisa que un número dado de baja no se puede volver a usar', () => {
+    const aviso = 'aunque esté dado de baja, usá el siguiente libre';
+
+    expect(mensajeParaElContador(datos())).toContain(aviso);
+    expect(mensajeParaElContador(datos({ otroDispositivo: true }))).toContain(aviso);
+  });
+
   it('en homologación va por WSASS y no pide punto de venta', () => {
     const mensaje = mensajeParaElContador(datos({ ambiente: 'homologacion' }));
 
