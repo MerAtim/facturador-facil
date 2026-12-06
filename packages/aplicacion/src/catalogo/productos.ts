@@ -5,6 +5,7 @@ import {
   Dinero,
   exito,
   fallo,
+  siEntra,
   UnidadDeMedida,
   type ModoDePrecio,
   type Resultado,
@@ -44,6 +45,7 @@ export type ProblemaDelProducto =
   | { readonly tipo: 'descripcion_vacia' }
   | { readonly tipo: 'descripcion_larga' }
   | { readonly tipo: 'precio_invalido' }
+  | { readonly tipo: 'precio_excedido' }
   | { readonly tipo: 'falta_alicuota' };
 
 /** Lo cargado en pantalla, validado con los value objects del dominio. */
@@ -63,6 +65,10 @@ export function crearProducto(
       : []),
   ];
   if (!precio.ok || problemas.length > 0) return fallo(problemas);
+  // Neto con la alícuota más alta: tiene que poder pasarse a precio final para usarlo en facturas.
+  if (!siEntra(() => calcularDesdePrecioNeto(precio.valor, AlicuotaIva.VEINTISIETE))) {
+    return fallo([{ tipo: 'precio_excedido' }]);
+  }
   return exito({
     descripcion,
     precio: precio.valor,
@@ -76,19 +82,17 @@ export function crearProducto(
  * El precio del producto en el modo de la factura. Si coinciden, es el guardado; si no, se pasa
  * de neto a final o al revés con el mismo cálculo que usa el comprobante, así que puede diferir
  * en un centavo del que se cargaría a mano. Sin IVA en la factura, vale el precio final.
+ * `undefined` si al pasarlo a precio final supera el máximo que acepta ARCA.
  */
 export function precioEnLaFactura(
   producto: Producto,
   modo: ModoDePrecio,
   informaIva: boolean,
-): Dinero {
+): Dinero | undefined {
   const { precio, modoDePrecio, alicuota } = producto;
   const destino = informaIva ? modo : 'final';
   if (modoDePrecio === destino || !alicuota) return precio;
-  if (destino === 'final') {
-    const { neto, iva } = calcularDesdePrecioNeto(precio, alicuota);
-    return neto.sumar(iva);
-  }
+  if (destino === 'final') return siEntra(() => calcularDesdePrecioNeto(precio, alicuota).total);
   return calcularDesdePrecioFinal(precio, alicuota).neto;
 }
 
@@ -112,8 +116,8 @@ export function itemDelProducto(
     descripcion: producto.descripcion,
     cantidad: '',
     unidad: producto.unidad,
-    // Sin el signo: es lo que se ve en el campo del precio.
-    precio: precioEnLaFactura(producto, modo, informaIva).formatearSinSigno(),
+    // Sin el signo: es lo que se ve en el campo del precio. Si no entra, queda para escribirlo.
+    precio: precioEnLaFactura(producto, modo, informaIva)?.formatearSinSigno() ?? '',
     alicuota: producto.alicuota ?? alicuotaPorDefecto,
   };
 }

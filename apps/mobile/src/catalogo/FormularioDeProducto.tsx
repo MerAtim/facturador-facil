@@ -37,6 +37,7 @@ const MENSAJE: Readonly<Record<ProblemaDelProducto['tipo'], string>> = {
   descripcion_vacia: 'Falta la descripción.',
   descripcion_larga: `Hasta ${String(LARGO_MAXIMO_DE_LA_DESCRIPCION)} caracteres.`,
   precio_invalido: 'Falta el precio.',
+  precio_excedido: 'El precio es demasiado grande.',
   falta_alicuota: 'Con precio neto hace falta la alícuota.',
 };
 

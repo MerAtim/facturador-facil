@@ -32,12 +32,16 @@ export function explicarProblema(problema: ProblemaDeLaFactura): string {
       return `Ítem ${String(problema.item)}: falta el precio.`;
     case 'item_con_cantidad_invalida':
       return `Ítem ${String(problema.item)}: revisá la cantidad.`;
+    case 'item_con_importe_excedido':
+      return `Ítem ${String(problema.item)}: el subtotal es demasiado grande.`;
     case 'receptor_sin_domicilio':
       return 'La factura A lleva el domicilio del receptor. Cargalo con "Otro CUIT".';
     case 'envio':
       return explicarProblemaDeEnvio(problema.problema);
     case 'comprobante':
-      return 'Revisá los datos de la factura.';
+      return problema.motivo === 'importe_excedido'
+        ? 'El total supera el máximo que acepta ARCA.'
+        : 'Revisá los datos de la factura.';
   }
 }
 

@@ -65,6 +65,31 @@ const crear = (datos: DatosComprobante): Comprobante => {
 const enPesos = (dinero: Dinero) => dinero.formatear();
 
 describe('Comprobante', () => {
+  describe('importes que pasan el máximo que acepta ARCA', () => {
+    it.each([
+      ['un ítem', [item('999.999.999.999', AlicuotaIva.VEINTIUNO, '999999999')]],
+      [
+        'la suma de los ítems',
+        [
+          item('6.000.000.000.000', AlicuotaIva.VEINTIUNO),
+          item('6.000.000.000.000', AlicuotaIva.VEINTIUNO),
+        ],
+      ],
+    ])('rechaza %s en lugar de calcular mal', (_, items) => {
+      expect(Comprobante.crear(facturaA(items))).toEqual({
+        ok: false,
+        error: { tipo: 'comprobante_invalido', motivo: 'importe_excedido' },
+      });
+    });
+
+    it('rechaza un neto que con el IVA pasa el máximo', () => {
+      const datos = { ...facturaA([item('9.000.000.000.000', AlicuotaIva.VEINTIUNO)]) };
+
+      expect(Comprobante.crear({ ...datos, modoDePrecio: 'neto' }).ok).toBe(false);
+      expect(Comprobante.crear(datos).ok).toBe(true);
+    });
+  });
+
   describe('totales', () => {
     it('agrupa por alícuota y calcula desde el precio final', () => {
       const { totales } = crear(

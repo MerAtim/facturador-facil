@@ -1,0 +1,33 @@
+# Importes más grandes que el máximo que acepta ARCA: la app avisa en lugar de cerrarse (#212).
+appId: com.facturadorfacil.app.pruebas
+---
+- runFlow: comun/abrir.yaml
+- runFlow: comun/inicio.yaml
+- tapOn: Nueva factura
+- runFlow: comun/cerrar_teclado.yaml
+- runFlow:
+    file: comun/escribir.yaml
+    env:
+      CAMPO: Descripción
+      TEXTO: Pala
+- runFlow:
+    file: comun/escribir.yaml
+    env:
+      CAMPO: Cantidad
+      TEXTO: '999999999'
+- runFlow:
+    file: comun/escribir.yaml
+    env:
+      CAMPO: '0,00'
+      TEXTO: '999999999999'
+- runFlow: comun/cerrar_teclado.yaml
+# En iOS el subtotal se lee junto con su etiqueta: 'Subtotal, Demasiado grande'.
+- scrollUntilVisible:
+    element: '.*Demasiado grande'
+    centerElement: true
+- scrollUntilVisible:
+    element: Revisar factura
+- waitForAnimationToEnd
+- tapOn: Revisar factura
+- scrollUntilVisible:
+    element: '.*Ítem 1: el subtotal es demasiado grande\..*'

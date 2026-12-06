@@ -61,11 +61,15 @@ describe('itemDelBorrador', () => {
 
 describe('subtotalDelBorrador', () => {
   it('multiplica precio por cantidad', () => {
-    expect(subtotalDelBorrador(item('100', '2,5')).formatear()).toBe('$\u00a0250,00');
+    expect(subtotalDelBorrador(item('100', '2,5'))?.formatear()).toBe('$\u00a0250,00');
   });
 
   it('con una cantidad inválida no suma', () => {
-    expect(subtotalDelBorrador(item('100', '0')).esCero()).toBe(true);
+    expect(subtotalDelBorrador(item('100', '0'))?.esCero()).toBe(true);
+  });
+
+  it('no calcula si pasa el máximo que acepta ARCA', () => {
+    expect(subtotalDelBorrador(item('999.999.999.999', '999999999'))).toBeUndefined();
   });
 });
 
@@ -78,7 +82,7 @@ describe('totalesDelBorrador', () => {
     ]);
 
     expect(
-      totales.porAlicuota.map((g) => [
+      totales?.porAlicuota.map((g) => [
         g.alicuota.formatear(),
         g.neto.formatear(),
         g.iva.formatear(),
@@ -87,7 +91,7 @@ describe('totalesDelBorrador', () => {
       ['21\u00a0%', '$\u00a02.100,00', '$\u00a0441,00'],
       ['10,5\u00a0%', '$\u00a0500,00', '$\u00a052,50'],
     ]);
-    expect(totales.total.formatear()).toBe('$\u00a03.093,50');
+    expect(totales?.total.formatear()).toBe('$\u00a03.093,50');
   });
 
   it('deja afuera los ítems con cantidad inválida', () => {
@@ -96,7 +100,25 @@ describe('totalesDelBorrador', () => {
       item('50'),
     ]);
 
-    expect(totales.total.formatear()).toBe('$\u00a050,00');
+    expect(totales?.total.formatear()).toBe('$\u00a050,00');
+  });
+
+  it('deja afuera los ítems con un subtotal que pasa el máximo', () => {
+    const totales = totalesDelBorrador(TipoComprobante.FACTURA_C, 'final', [
+      item('999.999.999.999', '999999999'),
+      item('50'),
+    ]);
+
+    expect(totales?.total.formatear()).toBe('$ 50,00');
+  });
+
+  it('no calcula si el total pasa el máximo', () => {
+    const enorme = item('9.000.000.000.000');
+
+    expect(
+      totalesDelBorrador(TipoComprobante.FACTURA_C, 'final', [enorme, enorme]),
+    ).toBeUndefined();
+    expect(totalesDelBorrador(TipoComprobante.FACTURA_A, 'neto', [enorme])).toBeUndefined();
   });
 
   it('un ítem vacío no suma', () => {
@@ -104,6 +126,6 @@ describe('totalesDelBorrador', () => {
       itemVacio(AlicuotaIva.VEINTIUNO),
     ]);
 
-    expect(totales.total.esCero()).toBe(true);
+    expect(totales?.total.esCero()).toBe(true);
   });
 });

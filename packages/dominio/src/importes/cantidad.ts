@@ -1,6 +1,7 @@
 import { exito, fallo, type Resultado } from '../compartido/resultado';
 
-export type MotivoCantidadInvalida = 'formato_invalido' | 'demasiados_decimales' | 'no_positiva';
+export type MotivoCantidadInvalida =
+  'formato_invalido' | 'demasiados_decimales' | 'no_positiva' | 'demasiado_grande';
 
 export interface CantidadInvalida {
   readonly tipo: 'cantidad_invalida';
@@ -10,6 +11,8 @@ export interface CantidadInvalida {
 const SOLO_DIGITOS = /^\d+$/;
 const LONGITUD_MAXIMA = 15;
 const ESCALA = 1000;
+/** Hasta 999.999.999: sobra para cualquier venta y mantiene exactas las cuentas en milésimas. */
+const MAXIMO_DE_DIGITOS_ENTEROS = 9;
 
 /** Cantidad positiva con hasta tres decimales, guardada en milésimas. Ejemplos: 1, 2,5 horas, 0,125 kg. */
 export class Cantidad {
@@ -21,6 +24,7 @@ export class Cantidad {
   static desdeMilesimas(milesimas: number): Resultado<Cantidad, CantidadInvalida> {
     if (!Number.isSafeInteger(milesimas)) return invalida('formato_invalido');
     if (milesimas <= 0) return invalida('no_positiva');
+    if (milesimas >= 10 ** MAXIMO_DE_DIGITOS_ENTEROS * ESCALA) return invalida('demasiado_grande');
     return exito(new Cantidad(milesimas));
   }
 
@@ -34,6 +38,9 @@ export class Cantidad {
     }
     if (partes.length === 2 && !SOLO_DIGITOS.test(decimales)) return invalida('formato_invalido');
     if (decimales.length > 3) return invalida('demasiados_decimales');
+    if (enteros.replace(/^0+/, '').length > MAXIMO_DE_DIGITOS_ENTEROS) {
+      return invalida('demasiado_grande');
+    }
 
     const milesimas = Number(enteros) * ESCALA + Number(decimales.padEnd(3, '0'));
     if (milesimas === 0) return invalida('no_positiva');
