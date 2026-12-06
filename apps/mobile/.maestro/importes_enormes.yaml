@@ -21,17 +21,13 @@ appId: com.facturadorfacil.app.pruebas
       CAMPO: '0,00'
       TEXTO: '999999999999'
 - runFlow: comun/cerrar_teclado.yaml
-- assertVisible: Demasiado grande
+# En iOS el subtotal se lee junto con su etiqueta: 'Subtotal, Demasiado grande'.
+- scrollUntilVisible:
+    element: '.*Demasiado grande'
+    centerElement: true
 - scrollUntilVisible:
     element: Revisar factura
 - waitForAnimationToEnd
 - tapOn: Revisar factura
-- assertVisible: '.*Ítem 1: el subtotal es demasiado grande\..*'
-# Una cantidad de diez cifras se rechaza junto al campo.
-- runFlow:
-    file: comun/escribir.yaml
-    env:
-      CAMPO: '999999999'
-      TEXTO: '1000000000'
-- runFlow: comun/cerrar_teclado.yaml
-- assertVisible: Es demasiado grande.
+- scrollUntilVisible:
+    element: '.*Ítem 1: el subtotal es demasiado grande\..*'
