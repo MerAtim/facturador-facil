@@ -2,7 +2,7 @@ import type { FechaCalendario } from '../compartido/fechaCalendario';
 import { exito, fallo, type Resultado } from '../compartido/resultado';
 import type { IdentificacionReceptor } from '../contribuyente/identificacionReceptor';
 import type { Cantidad } from '../importes/cantidad';
-import { Dinero } from '../importes/dinero';
+import { Dinero, siEntra } from '../importes/dinero';
 import { UnidadDeMedida } from '../importes/unidadDeMedida';
 import type { AlicuotaIva } from '../iva/alicuotaIva';
 import { calcularDesdePrecioFinal, calcularDesdePrecioNeto } from '../iva/calculoIva';
@@ -75,7 +75,8 @@ export type MotivoComprobanteInvalido =
   | 'asociado_de_otro_tipo'
   | 'anterior_al_asociado'
   | 'cae_invalido'
-  | 'ya_autorizado';
+  | 'ya_autorizado'
+  | 'importe_excedido';
 
 export interface ComprobanteInvalido {
   readonly tipo: 'comprobante_invalido';
@@ -107,7 +108,10 @@ export class Comprobante {
     const errorDelAsociado = validarAsociado(datos);
     if (errorDelAsociado) return invalido(errorDelAsociado);
 
-    return exito(new Comprobante(datos, calcularTotales(datos)));
+    const totales = siEntra(() => calcularTotales(datos));
+    if (!totales) return invalido('importe_excedido');
+
+    return exito(new Comprobante(datos, totales));
   }
 
   estaAutorizado(): boolean {
@@ -163,7 +167,10 @@ function validarAsociado({
 export const unidadDe = (item: ItemComprobante): UnidadDeMedida =>
   item.unidad ?? UnidadDeMedida.UNIDADES;
 
-/** Precio unitario por cantidad, redondeado al centavo. En el modo de precio del comprobante. */
+/**
+ * Precio unitario por cantidad, redondeado al centavo. En el modo de precio del comprobante.
+ * Lanza `ImporteExcedido` si pasa el máximo; en un comprobante creado nunca pasa.
+ */
 export const importeDe = (item: ItemComprobante): Dinero =>
   item.precioUnitario.multiplicarPorFraccion(...item.cantidad.comoFraccion());
 
@@ -176,6 +183,9 @@ const sumar = (importes: readonly Dinero[]): Dinero =>
  *
  * Es el mismo cálculo que hace `Comprobante.crear`. Las pantallas lo usan para mostrar los totales
  * mientras se carga el comprobante, así lo que se ve coincide con lo que se informa.
+ *
+ * Lanza `ImporteExcedido` si algún importe pasa el máximo: con lo que escribe el usuario, envolverlo
+ * en `siEntra`.
  */
 export function calcularTotales({
   tipo,

@@ -261,8 +261,8 @@ export default function NuevaFactura() {
           </View>
 
           <ResumenDeTotales
-            lineas={lineasDelResumen(tipo, totales)}
-            total={totales.total.formatear()}
+            lineas={totales ? lineasDelResumen(tipo, totales) : []}
+            total={totales ? totales.total.formatear() : 'Demasiado grande'}
           />
 
           {problemas.length > 0 && (

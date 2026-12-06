@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Dinero } from './dinero';
+import { Dinero, ImporteExcedido, siEntra } from './dinero';
 
 const pesos = (texto: string): Dinero => {
   const resultado = Dinero.desdeTexto(texto);
@@ -47,8 +47,40 @@ describe('Dinero', () => {
   });
 
   describe('desdeCentavos', () => {
-    it.each([[-1], [1.5], [Number.MAX_SAFE_INTEGER + 1]])('rechaza %d', (centavos) => {
-      expect(Dinero.desdeCentavos(centavos).ok).toBe(false);
+    it.each([[-1], [1.5], [Number.MAX_SAFE_INTEGER + 1], [1_000_000_000_000_000]])(
+      'rechaza %d',
+      (centavos) => {
+        expect(Dinero.desdeCentavos(centavos).ok).toBe(false);
+      },
+    );
+  });
+
+  describe('máximo que acepta ARCA', () => {
+    it('es 13 enteros y 2 decimales', () => {
+      expect(Dinero.MAXIMO.formatear()).toBe('$ 9.999.999.999.999,99');
+      expect(pesos('9.999.999.999.999,99').esIgualA(Dinero.MAXIMO)).toBe(true);
+      expect(Dinero.desdeTexto('10.000.000.000.000').ok).toBe(false);
+    });
+
+    it('una suma que lo pasa lanza ImporteExcedido', () => {
+      expect(() => Dinero.MAXIMO.sumar(pesos('0,01'))).toThrow(ImporteExcedido);
+      expect(Dinero.MAXIMO.sumar(Dinero.CERO).esIgualA(Dinero.MAXIMO)).toBe(true);
+    });
+
+    it('una multiplicación que lo pasa lanza ImporteExcedido', () => {
+      expect(() => Dinero.MAXIMO.multiplicarPorFraccion(12_100, 10_000)).toThrow(ImporteExcedido);
+      expect(() => pesos('999.999.999.999').multiplicarPorFraccion(999_999_999_000, 1000)).toThrow(
+        ImporteExcedido,
+      );
+    });
+
+    it('siEntra devuelve undefined en lugar de lanzar', () => {
+      expect(siEntra(() => Dinero.MAXIMO.sumar(Dinero.MAXIMO))).toBeUndefined();
+      expect(siEntra(() => pesos('1').sumar(pesos('1')))?.formatear()).toBe('$ 2,00');
+    });
+
+    it('siEntra no oculta otros errores', () => {
+      expect(() => siEntra(() => pesos('1').multiplicarPorFraccion(1, 0))).toThrow(RangeError);
     });
   });
 

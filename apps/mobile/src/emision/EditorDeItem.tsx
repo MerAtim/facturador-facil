@@ -38,6 +38,7 @@ const MENSAJE_DE_CANTIDAD: Readonly<Record<MotivoCantidadInvalida, string>> = {
   no_positiva: 'Tiene que ser mayor a cero.',
   formato_invalido: 'Revisá la cantidad.',
   demasiados_decimales: 'Hasta tres decimales.',
+  demasiado_grande: 'Es demasiado grande.',
 };
 
 /** Un ítem del comprobante, editable en el lugar. */
@@ -59,12 +60,13 @@ export function EditorDeItem({
   readonly etiquetaDelPrecio: string;
   readonly enfocarAlAbrir: 'descripcion' | 'precio';
 }) {
-  const { espacio } = useTema();
+  const { espacio, colores } = useTema();
   // Con la fuente grande del teléfono, cantidad y unidad no entran una al lado de la otra.
   const apilar = useWindowDimensions().fontScale > ESCALA_PARA_APILAR;
   const cantidad = cantidadDelBorrador(borrador.cantidad);
   const errorDeCantidad =
     cantidad instanceof Cantidad ? undefined : MENSAJE_DE_CANTIDAD[cantidad.motivo];
+  const subtotal = subtotalDelBorrador(borrador);
 
   const cambiar = (cambios: Partial<BorradorDeItem>) => {
     onCambiar({ ...borrador, ...cambios });
@@ -132,7 +134,13 @@ export function EditorDeItem({
       )}
       <View style={estilos.linea} accessible>
         <Texto variante="detalle">Subtotal</Texto>
-        <Texto variante="importe">{subtotalDelBorrador(borrador).formatear()}</Texto>
+        {subtotal ? (
+          <Texto variante="importe">{subtotal.formatear()}</Texto>
+        ) : (
+          <Texto variante="detalle" style={{ color: colores.error }}>
+            Demasiado grande
+          </Texto>
+        )}
       </View>
     </Tarjeta>
   );

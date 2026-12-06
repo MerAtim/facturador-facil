@@ -27,11 +27,20 @@ describe('Cantidad', () => {
     ['1,2345', 'demasiados_decimales'],
     ['0', 'no_positiva'],
     ['0,000', 'no_positiva'],
+    ['1000000000', 'demasiado_grande'],
   ])('rechaza %s por %s', (texto, motivo) => {
     expect(Cantidad.desdeTexto(texto)).toEqual({
       ok: false,
       error: { tipo: 'cantidad_invalida', motivo },
     });
+  });
+
+  it('acepta hasta 999.999.999', () => {
+    const resultado = Cantidad.desdeTexto('999999999,999');
+
+    expect(resultado.ok && resultado.valor.formatear()).toBe('999999999,999');
+    expect(Cantidad.desdeTexto('000000001').ok).toBe(true);
+    expect(Cantidad.desdeMilesimas(1_000_000_000_000).ok).toBe(false);
   });
 
   it('se rearma desde las milésimas guardadas', () => {
