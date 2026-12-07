@@ -77,24 +77,50 @@ describe('crearProducto', () => {
   });
 });
 
+describe('crearProducto con precios enormes', () => {
+  const datos = {
+    descripcion: 'Galpón',
+    modoDePrecio: 'neto' as const,
+    alicuota: AlicuotaIva.VEINTIUNO,
+    unidad: UnidadDeMedida.UNIDADES,
+  };
+
+  it('rechaza un precio que con IVA pasaría el máximo que acepta ARCA', () => {
+    expect(crearProducto({ ...datos, precio: '9.000.000.000.000' })).toEqual({
+      ok: false,
+      error: [{ tipo: 'precio_excedido' }],
+    });
+  });
+
+  it('acepta uno que entra con cualquier alícuota', () => {
+    expect(crearProducto({ ...datos, precio: '7.000.000.000.000' }).ok).toBe(true);
+  });
+});
+
 describe('precioEnLaFactura', () => {
   it('en el mismo modo, es el guardado', () => {
-    expect(precioEnLaFactura(pintura, 'final', true).formatear()).toBe('$\u00a012.100,00');
-    expect(precioEnLaFactura(flete, 'neto', true).formatear()).toBe('$\u00a01.000,00');
+    expect(precioEnLaFactura(pintura, 'final', true)?.formatear()).toBe('$\u00a012.100,00');
+    expect(precioEnLaFactura(flete, 'neto', true)?.formatear()).toBe('$\u00a01.000,00');
   });
 
   it('pasa de final a neto y de neto a final con su alícuota', () => {
-    expect(precioEnLaFactura(pintura, 'neto', true).formatear()).toBe('$\u00a010.000,00');
-    expect(precioEnLaFactura(flete, 'final', true).formatear()).toBe('$\u00a01.210,00');
+    expect(precioEnLaFactura(pintura, 'neto', true)?.formatear()).toBe('$\u00a010.000,00');
+    expect(precioEnLaFactura(flete, 'final', true)?.formatear()).toBe('$\u00a01.210,00');
   });
 
   it('sin IVA en la factura vale el precio final', () => {
-    expect(precioEnLaFactura(flete, 'neto', false).formatear()).toBe('$\u00a01.210,00');
-    expect(precioEnLaFactura(clase, 'neto', false).formatear()).toBe('$\u00a05.000,00');
+    expect(precioEnLaFactura(flete, 'neto', false)?.formatear()).toBe('$\u00a01.210,00');
+    expect(precioEnLaFactura(clase, 'neto', false)?.formatear()).toBe('$\u00a05.000,00');
+  });
+
+  it('no convierte un precio guardado que con IVA pasaría el máximo', () => {
+    const enorme = { ...flete, precio: Dinero.MAXIMO };
+
+    expect(precioEnLaFactura(enorme, 'final', true)).toBeUndefined();
   });
 
   it('sin alícuota no hay nada que convertir', () => {
-    expect(precioEnLaFactura(clase, 'neto', true).formatear()).toBe('$\u00a05.000,00');
+    expect(precioEnLaFactura(clase, 'neto', true)?.formatear()).toBe('$\u00a05.000,00');
   });
 });
 

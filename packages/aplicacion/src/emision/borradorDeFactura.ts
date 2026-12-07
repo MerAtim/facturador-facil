@@ -3,6 +3,7 @@ import {
   Cantidad,
   Dinero,
   importeDe,
+  siEntra,
   UnidadDeMedida,
   type AlicuotaIva,
   type CantidadInvalida,
@@ -53,19 +54,29 @@ export function itemDelBorrador(borrador: BorradorDeItem): ItemComprobante {
   };
 }
 
-export function subtotalDelBorrador(borrador: BorradorDeItem): Dinero {
-  const item = itemDelBorrador(borrador);
+/** `undefined` si precio por cantidad pasa el máximo que acepta ARCA. */
+export function subtotalDelBorrador(borrador: BorradorDeItem): Dinero | undefined {
   // Una cantidad inválida no suma: mostrar un subtotal por uno confundiría.
-  return cantidadDelBorrador(borrador.cantidad) instanceof Cantidad ? importeDe(item) : Dinero.CERO;
+  if (!(cantidadDelBorrador(borrador.cantidad) instanceof Cantidad)) return Dinero.CERO;
+  return siEntra(() => importeDe(itemDelBorrador(borrador)));
 }
 
+/**
+ * Los totales con los ítems que se pueden calcular: los que tienen una cantidad inválida o un
+ * subtotal excedido ya muestran su error. `undefined` si aun así el total pasa el máximo.
+ */
 export function totalesDelBorrador(
   tipo: TipoComprobante,
   modoDePrecio: ModoDePrecio,
   items: readonly BorradorDeItem[],
-): Totales {
-  const validos = items.filter((item) => cantidadDelBorrador(item.cantidad) instanceof Cantidad);
-  return calcularTotales({ tipo, modoDePrecio, items: validos.map(itemDelBorrador) });
+): Totales | undefined {
+  const validos = items.filter((item) => {
+    const subtotal = subtotalDelBorrador(item);
+    return subtotal !== undefined && cantidadDelBorrador(item.cantidad) instanceof Cantidad;
+  });
+  return siEntra(() =>
+    calcularTotales({ tipo, modoDePrecio, items: validos.map(itemDelBorrador) }),
+  );
 }
 
 /** `1.234,` se está escribiendo: vale lo mismo que `1.234`. */

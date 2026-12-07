@@ -83,6 +83,20 @@ describe('prepararFactura', () => {
     ]);
   });
 
+  it('avisa qué ítem pasa el máximo que acepta ARCA', () => {
+    expect(
+      problemas(facturaB([item('100'), item('999.999.999.999', 'Pala', '999999999')])),
+    ).toEqual([{ tipo: 'item_con_importe_excedido', item: 2 }]);
+  });
+
+  it('avisa si el total pasa el máximo aunque cada ítem entre', () => {
+    const enorme = item('6.000.000.000.000');
+
+    expect(problemas(facturaB([enorme, enorme]))).toEqual([
+      { tipo: 'comprobante', motivo: 'importe_excedido' },
+    ]);
+  });
+
   it('una factura A exige el CUIT del receptor', () => {
     expect(
       problemas({

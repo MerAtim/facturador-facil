@@ -14,7 +14,12 @@ import {
   type TipoComprobante,
 } from '@facturador/dominio';
 
-import { cantidadDelBorrador, itemDelBorrador, type BorradorDeItem } from './borradorDeFactura';
+import {
+  cantidadDelBorrador,
+  itemDelBorrador,
+  subtotalDelBorrador,
+  type BorradorDeItem,
+} from './borradorDeFactura';
 
 /**
  * Total desde el que hay que identificar al consumidor final con DNI o CUIT. Lo fija ARCA por
@@ -39,6 +44,7 @@ export interface BorradorDeFactura {
 export type ProblemaDeLaFactura =
   | { readonly tipo: 'item_sin_descripcion'; readonly item: number }
   | { readonly tipo: 'item_sin_precio'; readonly item: number }
+  | { readonly tipo: 'item_con_importe_excedido'; readonly item: number }
   | { readonly tipo: 'item_con_cantidad_invalida'; readonly item: number }
   | { readonly tipo: 'receptor_sin_domicilio' }
   | { readonly tipo: 'envio'; readonly problema: ProblemaDeEnvio }
@@ -95,6 +101,9 @@ function problemasDelItem(item: BorradorDeItem, numero: number): ProblemaDeLaFac
   }
   if (itemDelBorrador(item).precioUnitario.esCero()) {
     problemas.push({ tipo: 'item_sin_precio', item: numero });
+  }
+  if (subtotalDelBorrador(item) === undefined) {
+    problemas.push({ tipo: 'item_con_importe_excedido', item: numero });
   }
   return problemas;
 }
