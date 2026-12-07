@@ -80,6 +80,24 @@ jobs:
             exit 1
           fi
 
+      # La beta permite capturas de pantalla (#216). En el build normal tienen que seguir bloqueadas.
+      - name: El bundle publicado bloquea las capturas
+        working-directory: apps/mobile
+        env:
+          MARCA: beta con capturas de pantalla permitidas
+        run: |
+          # Usa el bundle del paso anterior. El de la beta sí tiene que traer la excepción: si no,
+          # esta búsqueda pasaría sin probar nada.
+          if grep -rqF "$MARCA" "$RUNNER_TEMP/publicado"; then
+            echo '::error::El bundle publicado permite capturas de pantalla'
+            exit 1
+          fi
+          EXPO_PUBLIC_PERMITIR_CAPTURAS=si npx expo export --platform android --no-bytecode             --output-dir "$RUNNER_TEMP/beta"
+          if ! grep -rqF "$MARCA" "$RUNNER_TEMP/beta"; then
+            echo '::error::El bundle de la beta no trae la marca: actualizá esta comprobación'
+            exit 1
+          fi
+
       - name: Auditoría de dependencias
         run: pnpm audit --audit-level high
 
