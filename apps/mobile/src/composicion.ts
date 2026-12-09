@@ -239,8 +239,13 @@ export function importarClientesDeAntes(): void {
 }
 
 /** En el build de las pruebas, el emisor de prueba; en los demás, undefined. */
-export const preparacionDePrueba = modoDePrueba?.prepararEmisorDePrueba({
-  configuracion: repositorioDeConfiguracion,
-  certificados: almacenDeCertificados,
-  claves: almacenDeClavesDelDispositivo,
-});
+export const preparacionDePrueba = modoDePrueba?.prepararEmisorDePrueba(
+  {
+    configuracion: repositorioDeConfiguracion,
+    certificados: almacenDeCertificados,
+    claves: almacenDeClavesDelDispositivo,
+  },
+  (error) => {
+    registro.error(`${error.message}; se reintenta`, error);
+  },
+);

@@ -1,8 +1,9 @@
-import { ProveedorDeTema, useTema } from '@facturador/ui';
+import { Pantalla, ProveedorDeTema, Texto, useTema } from '@facturador/ui';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { importarClientesDeAntes, preparacionDePrueba, registro } from '../composicion';
 import { limpiarCompartidos } from '../infraestructura/compartidos';
@@ -13,12 +14,15 @@ import { protegerElTeclado } from '../seguridad/tecladoPrivado';
 export default function LayoutRaiz() {
   // Solo el build de las pruebas espera algo: cargar el emisor de prueba antes de la primera pantalla.
   const [preparada, setPreparada] = useState(preparacionDePrueba === undefined);
+  const [falloDePrueba, setFalloDePrueba] = useState<string>();
 
   useEffect(() => {
     preparacionDePrueba
       ?.catch((error: unknown) => {
         // Solo en el build de pruebas: el mensaje dice el paso y no lleva datos reales.
-        registro.error(error instanceof Error ? error.message : 'emisor de prueba', error);
+        const mensaje = error instanceof Error ? error.message : 'emisor de prueba';
+        registro.error(mensaje, error);
+        setFalloDePrueba(mensaje);
       })
       .finally(() => {
         setPreparada(true);
@@ -39,7 +43,9 @@ export default function LayoutRaiz() {
 
   return (
     <ProveedorDeTema>
-      <ProveedorDeBloqueo>{preparada && <Navegacion />}</ProveedorDeBloqueo>
+      <ProveedorDeBloqueo>
+        {falloDePrueba ? <FalloDePrueba mensaje={falloDePrueba} /> : preparada && <Navegacion />}
+      </ProveedorDeBloqueo>
     </ProveedorDeTema>
   );
 }
@@ -67,3 +73,26 @@ function Navegacion() {
     </>
   );
 }
+
+/**
+ * Solo en el build de pruebas: sin los datos de prueba la app no sirve para probar, así que en vez
+ * de abrirla vacía se avisa. Cerrarla y abrirla de nuevo vuelve a intentar la carga.
+ */
+function FalloDePrueba({ mensaje }: { readonly mensaje: string }) {
+  const { colores } = useTema();
+  return (
+    <Pantalla style={estilos.fallo}>
+      <Texto variante="titulo">No se pudieron cargar los datos de prueba</Texto>
+      <Texto variante="cuerpo">
+        Cerrá la app del todo y volvé a abrirla. Si vuelve a pasar, mandá este detalle:
+      </Texto>
+      <Texto variante="detalle" selectable style={{ color: colores.error }}>
+        {mensaje}
+      </Texto>
+    </Pantalla>
+  );
+}
+
+const estilos = StyleSheet.create({
+  fallo: { justifyContent: 'center', gap: 16 },
+});
