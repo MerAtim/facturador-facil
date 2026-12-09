@@ -74,7 +74,8 @@ Al terminar, EAS da un enlace y un QR para instalar el APK en cualquier Android.
 | Perfil | Para qué | Resultado |
 | --- | --- | --- |
 | `desarrollo` | Desarrollar en un teléfono físico con Metro, como en el emulador | APK con el cliente de desarrollo |
-| `prueba` | Probar la app tal como la va a usar alguien, en homologación | APK de distribución interna |
+| `prueba` | La app tal como la usa alguien; el ambiente, homologación o producción, se elige en la app | APK de distribución interna |
+| `beta` | Igual que `prueba`, pero permite capturas de pantalla para que una usuaria de prueba documente fallas (#216) | APK que se instala encima de la de `prueba` |
 | `punta_a_punta` | Correr las pruebas de punta a punta, con ARCA simulado | APK que se instala como otra app |
 | `produccion` | Publicar en las tiendas | AAB firmado, con número de versión que sube solo |
 
@@ -94,7 +95,9 @@ Ese build se instala como `com.facturadorfacil.app.pruebas`, al lado de la app r
 maestro test apps/mobile/.maestro
 ```
 
-En cada PR que toca la app, el workflow `Punta a punta` compila ese build, corre los flujos en un emulador y comprueba que el bundle publicado no incluya el ARCA simulado.
+En cada PR que toca la app, el workflow `Punta a punta` compila ese build y corre los flujos en un emulador. El job `Calidad`, obligatorio en todos los PR, comprueba que el bundle publicado no incluya el ARCA simulado y que bloquee las capturas.
+
+En Windows, la compilación local de release puede fallar por rutas de más de 260 caracteres aun en `C:\dev`. En ese caso, compilá el perfil `punta_a_punta` con EAS e instalá ese APK. Si ya hay un build de pruebas firmado de otra forma, hay que desinstalarlo antes: solo tiene datos de prueba.
 
 ## Documentación
 
