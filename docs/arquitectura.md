@@ -36,7 +36,7 @@ La regla de dependencia apunta siempre hacia adentro:
 
 ## Reglas del dominio relevantes
 
-* Los importes se representan en centavos enteros o con un tipo decimal exacto. Nunca con `number` flotante.
+* Los importes se representan en centavos enteros, con el mismo máximo que acepta ARCA. Nunca con `number` flotante.
 * El cálculo de neto a partir del precio final y el redondeo siguen las reglas de ARCA. Ver [ADR 0003](adr/0003_calculo_de_importes.md).
 * Los value objects se validan al construirse: un `Cuit` inválido no puede existir.
 

@@ -13,4 +13,6 @@ Cuando una versión publicada tiene una falla grave:
 2. Esperar a que esté disponible para todos.
 3. Subir `versionMinima` a esa versión con un PR.
 
+Mientras la app no esté en las tiendas y se reparta como APK, el paso 1 es subir `version` en `apps/mobile/app.json`, compilar el perfil `prueba` con EAS y mandar el enlace a cada usuario. El APK nuevo se instala encima del anterior sin perder datos.
+
 El cambio llega a las apps en minutos. Sin conexión, cada app aplica el último mínimo que conoció. Bajar el mínimo deshace el bloqueo.
