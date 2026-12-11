@@ -22,9 +22,11 @@ export interface OpcionesDeCertificado {
   readonly hasta?: Date;
   /** Fechas en GeneralizedTime en lugar de UTCTime, como en los certificados que vencen desde 2050. */
   readonly fechasGeneralizadas?: boolean;
+  /** Quien lo firma, en el papel de la autoridad. Si falta, lo firma la clave del propio firmador. */
+  readonly autoridad?: Firmador;
 }
 
-/** Certificado como el que ARCA emite a partir del CSR, firmado con la clave del propio firmador. */
+/** Certificado como el que ARCA emite a partir del CSR, para la clave pública del firmador. */
 export async function crearCertificadoDePrueba(
   firmador: Firmador,
   opciones: OpcionesDeCertificado = {},
@@ -35,6 +37,7 @@ export async function crearCertificadoDePrueba(
     desde = new Date('2026-01-01T00:00:00Z'),
     hasta = new Date('2027-01-01T00:00:00Z'),
     fechasGeneralizadas = false,
+    autoridad = firmador,
   } = opciones;
   const fecha = fechasGeneralizadas ? generalizedTime : utcTime;
   const algoritmo = secuencia(oid(OID.sha256ConRsa), nulo());
@@ -57,7 +60,7 @@ export async function crearCertificadoDePrueba(
     await firmador.clavePublica(),
   );
 
-  return secuencia(tbs, algoritmo, cadenaBits(await firmador.firmar(tbs)));
+  return secuencia(tbs, algoritmo, cadenaBits(await autoridad.firmar(tbs)));
 }
 
 function generalizedTime(fecha: Date): Uint8Array {

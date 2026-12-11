@@ -4,6 +4,8 @@ import { exito, fallo, type Resultado } from '@facturador/dominio';
 import { desdePem } from '../criptografia/codificacion';
 import { hijos, leer, oid, type Elemento } from '../criptografia/der';
 import { OID } from '../criptografia/oids';
+import { ALGORITMOS_DE_FIRMA, verificarFirmaRsa } from '../criptografia/rsa';
+import { AUTORIDADES_DE_ARCA } from './autoridadesDeArca';
 import { aliasDeClave, type AlmacenDeClaves, type Titular } from './pedidoDeCertificado';
 
 /** Un certificado ocupa poco más de 1 KB. Cualquier cosa mucho más grande no es lo que se espera. */
@@ -51,15 +53,18 @@ export interface CertificadoValido {
  * Valida el archivo que el usuario eligió como certificado de ARCA. Se mira el contenido, no la
  * extensión: se acepta PEM o DER.
  *
- * La comprobación fuerte es que la clave pública sea la que generó este dispositivo. No se verifica
- * la firma de la autoridad de ARCA: WSAA rechaza cualquier certificado que ARCA no haya emitido, y
- * lo que se revisa acá alcanza para detectar un archivo equivocado antes de usarlo.
+ * Se exige que lo haya firmado la autoridad de ARCA del ambiente, con su clave y no solo con su
+ * nombre, y que la clave pública sea la que generó este dispositivo. WSAA igual rechazaría un
+ * certificado ajeno, pero recién al facturar: acá se frena antes, con un motivo claro.
+ *
+ * `autoridades` solo se cambia en los tests, que no tienen la clave privada de ARCA.
  */
 export async function validarCertificado(
   archivo: Uint8Array,
   titular: Titular,
   claves: AlmacenDeClaves,
   ahora: Date,
+  autoridades: Readonly<Record<Ambiente, readonly Uint8Array[]>> = AUTORIDADES_DE_ARCA,
 ): Promise<Resultado<CertificadoValido, CertificadoInvalido>> {
   if (archivo.length > TAMANIO_MAXIMO_DEL_CERTIFICADO) return invalido('archivo_demasiado_grande');
 
@@ -70,6 +75,9 @@ export async function validarCertificado(
   const otroAmbiente = titular.ambiente === 'homologacion' ? 'produccion' : 'homologacion';
   if (datos.emisor === EMISOR_DE_ARCA[otroAmbiente]) return invalido('es_de_otro_ambiente');
   if (datos.emisor !== EMISOR_DE_ARCA[titular.ambiente]) return invalido('emisor_desconocido');
+  if (!autoridades[titular.ambiente].some((autoridad) => firmadoPor(der, autoridad))) {
+    return invalido('emisor_desconocido');
+  }
   if (datos.cuit !== titular.cuit.valor) return invalido('cuit_distinto');
 
   const alias = aliasDeClave(titular);
@@ -111,6 +119,38 @@ export function leerCertificado(der: Uint8Array): DatosDelCertificado | undefine
     };
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Si `autoridad`, un certificado en DER, firmó el certificado `der`. El algoritmo tiene que ser RSA
+ * con SHA-2 y coincidir con el que declara la parte firmada, como pide el RFC 5280.
+ */
+export function firmadoPor(der: Uint8Array, autoridad: Uint8Array): boolean {
+  try {
+    const clave = leerCertificado(autoridad)?.clavePublica;
+    const certificado = leer(der);
+    if (!clave || certificado.etiqueta !== 0x30 || certificado.bytes.length !== der.length) {
+      return false;
+    }
+
+    const [tbs, algoritmo, firma, ...sobrantes] = hijos(certificado);
+    if (!tbs || !algoritmo || firma?.etiqueta !== 0x03 || sobrantes.length > 0) return false;
+    if (firma.contenido[0] !== 0) return false;
+
+    const campos = hijos(tbs);
+    const declarado = campos[0]?.etiqueta === 0xa0 ? campos[2] : campos[1];
+    if (!declarado || !mismosBytes(declarado.bytes, algoritmo.bytes)) return false;
+
+    const [identificador] = hijos(algoritmo);
+    const usado = ALGORITMOS_DE_FIRMA.find(
+      (candidato) => identificador && mismosBytes(identificador.bytes, oid(candidato)),
+    );
+    return (
+      usado !== undefined && verificarFirmaRsa(clave, usado, tbs.bytes, firma.contenido.subarray(1))
+    );
+  } catch {
+    return false;
   }
 }
 
