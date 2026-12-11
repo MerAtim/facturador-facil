@@ -2,6 +2,7 @@ import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
+import { cadenaBits, entero, hijos, leer, nulo, oid, secuencia } from './der';
 import { OID } from './oids';
 import { verificarFirmaRsa, type AlgoritmoDeFirma } from './rsa';
 
@@ -57,16 +58,27 @@ describe('verificarFirmaRsa', () => {
   });
 
   it('rechaza una clave RSA de menos de 2048 bits', () => {
-    const debil = generateKeyPairSync('rsa', { modulusLength: 1024 });
+    // Se arma a mano en vez de generarla: crear claves débiles, aunque sea en un test, es lo que
+    // no se tiene que hacer. Con la clave buena y el mismo armado, la firma vale.
+    const armar = (modulo: Uint8Array) =>
+      secuencia(
+        secuencia(oid(OID.rsa), nulo()),
+        cadenaBits(secuencia(entero(modulo), entero(65_537))),
+      );
+    const moduloDe = (spkiDer: Uint8Array) => {
+      const [, bits] = hijos(leer(spkiDer));
+      const [n] = hijos(leer(bits?.contenido.subarray(1) ?? new Uint8Array()));
+      return n?.contenido ?? new Uint8Array();
+    };
+    const modulo = moduloDe(clave);
+    const firma = firmar('sha256');
 
-    expect(
-      verificarFirmaRsa(
-        spki(debil.publicKey),
-        OID.sha256ConRsa,
-        datos,
-        firmar('sha256', debil.privateKey),
-      ),
-    ).toBe(false);
+    expect(verificarFirmaRsa(armar(modulo), OID.sha256ConRsa, datos, firma)).toBe(true);
+    // Los primeros 1024 bits del mismo módulo: una clave de 1024 bits.
+    const corto = modulo.subarray(0, (modulo[0] === 0 ? 1 : 0) + 128);
+    expect(verificarFirmaRsa(armar(corto), OID.sha256ConRsa, datos, firma.subarray(0, 128))).toBe(
+      false,
+    );
   });
 
   it('rechaza una clave que no es RSA', () => {
