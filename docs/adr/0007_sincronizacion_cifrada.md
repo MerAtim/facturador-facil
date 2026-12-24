@@ -1,6 +1,6 @@
 # 0007 Sincronización cifrada entre dispositivos
 
-**Estado:** propuesta
+**Estado:** aceptada
 
 ## Contexto
 
