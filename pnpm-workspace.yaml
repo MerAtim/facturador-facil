@@ -38,6 +38,8 @@ overrides:
   # vite en vitest, para los tests: GHSA-p4f5-76q4-ffq7. Solo afecta a un servidor de desarrollo
   # expuesto a la red, que no se usa.
   'vite@>=8.3.0 <8.3.7': 8.3.8
+  # es-toolkit en commitlint: GHSA-mc5p-3gj7-h877.
+  'es-toolkit@>=1.26.0 <1.53.1': 1.53.2
 
 # Avisos de seguridad revisados y aceptados. Revisados el 2026-12-16; revisar cuando se actualice Expo.
 auditConfig:
