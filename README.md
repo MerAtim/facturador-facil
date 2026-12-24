@@ -4,6 +4,14 @@ App móvil para emitir comprobantes electrónicos de ARCA de forma rápida y sin
 
 Nace de las limitaciones del facturador oficial: pantallas poco claras, demasiados pasos y cálculos que quedan a cargo del usuario. Por ejemplo, para una factura A hay que calcular a mano el neto sin IVA a partir del precio final. Acá ingresás el precio que cobrás y la app hace el resto.
 
+## Descargar
+
+**[Descargar la app para Android](https://github.com/MerAtim/facturador-facil/releases/latest/download/facturador-facil.apk)**
+
+* Por ahora es solo para Android y no está en Play Store: el teléfono va a pedir permiso para instalar apps de esta fuente.
+* Para facturar hace falta clave fiscal de ARCA. La app guía paso a paso para crear el certificado y el punto de venta.
+* Cada versión publicada, con su huella SHA-256 para comprobar que el archivo no se modificó, está en [Releases](https://github.com/MerAtim/facturador-facil/releases).
+
 ## Principios
 
 * **Seguridad primero.** La clave privada se genera en el teléfono, se guarda en el almacén seguro del sistema (Keystore en Android, Keychain en iOS) y nunca sale del dispositivo.
